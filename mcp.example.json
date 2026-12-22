@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "videolens": {
+      "command": "node",
+      "args": [
+        "C:/path/to/videolens/server.mjs"
+      ]
+    }
+  }
+}

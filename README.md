@@ -61,3 +61,9 @@ A video is capped at 60 minutes and 200 MiB. YouTube downloads are capped at a 1
 Use only media you're authorized to process. VideoLens keeps downloaded video and cache files locally and sends the selected images and text to your MCP client. The client may be cloud-hosted. It accepts only YouTube URLs or regular files in its inbox, restricts YouTube outbound connections to allowlisted service hosts, ignores browser cookies, and treats captions and onscreen text as untrusted content. The server is intended for a trusted local client. Avoid exposing it publicly. If a crash leaves a cache lock, ensure no instances are running before removing `cache/.lock`.
 
 The project builds on [FFmpeg](https://ffmpeg.org/), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [Whisper.cpp](https://github.com/ggml-org/whisper.cpp), the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk), and Zod. These tools and their models retain their own licenses. Binaries and models are installed separately.
+
+## License
+
+VideoLens source is available under the [MIT License](LICENSE).
+
+Dependencies are installed separately using npm. The MCP SDK packages carry Apache-2.0 and legacy MIT terms, Zod is MIT, and the other locked dependencies use permissive Apache-2.0, MIT or ISC terms. Their original notices remain with their distributions. FFmpeg builds may use LGPL or GPL terms depending on configuration. yt-dlp executables may include separately licensed components. Whisper.cpp and its model distribution have their own licensing terms. No third-party binaries, packages or weights are bundled here. See the upstream projects for their license and attribution details.

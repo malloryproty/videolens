@@ -2,7 +2,9 @@
 
 I made this small MCP server to give chat models a way to inspect what's actually on screen in a video. It uses FFmpeg for frames and scene changes, yt-dlp for YouTube, and optionally Whisper.cpp for speech. The model receives real JPEGs with timestamps and relevant caption excerpts.
 
-![Example of a sampled contact sheet from a synthetic video](demo.gif)
+![VideoLens inspecting a clip, finding scene changes and returning frames at 30 and 33 seconds](demo.gif)
+
+The demo uses actual MCP calls and returned frames from a local copy of [Caminandes 3: Llamigos](https://www.youtube.com/watch?v=L6mLFxGRFI4) (Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). On-screen labels and the timeline were added for readability.
 
 It can inspect YouTube videos and Shorts or files you've placed in a local inbox, return individual frames at precise times, produce a contact sheet, and reuse the same cached video for follow-up questions. I tested the local server with synthetic footage and English speech.
 
@@ -64,6 +66,6 @@ The project builds on [FFmpeg](https://ffmpeg.org/), [yt-dlp](https://github.com
 
 ## License
 
-VideoLens source is available under the [MIT License](LICENSE).
+VideoLens source is available under the [MIT License](LICENSE). The demo footage remains under CC BY 3.0 as credited above.
 
 Dependencies are installed separately using npm. The MCP SDK packages carry Apache-2.0 and legacy MIT terms, Zod is MIT, and the other locked dependencies use permissive Apache-2.0, MIT or ISC terms. Their original notices remain with their distributions. FFmpeg builds may use LGPL or GPL terms depending on configuration. yt-dlp executables may include separately licensed components. Whisper.cpp and its model distribution have their own licensing terms. No third-party binaries, packages or weights are bundled here. See the upstream projects for their license and attribution details.

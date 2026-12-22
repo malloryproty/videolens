@@ -2,7 +2,7 @@
 
 I made this small MCP server to give chat models a way to inspect what's actually on screen in a video. It uses FFmpeg for frames and scene changes, yt-dlp for YouTube, and optionally Whisper.cpp for speech. The model receives real JPEGs with timestamps and relevant caption excerpts.
 
-![VideoLens inspecting a clip, finding scene changes and returning frames at 30 and 33 seconds](demo.gif)
+![VideoLens inspecting a clip, finding scene changes and returning frames at 30 and 33 seconds](demo-inspection.gif)
 
 The demo uses actual MCP calls and returned frames from a local copy of [Caminandes 3: Llamigos](https://www.youtube.com/watch?v=L6mLFxGRFI4) (Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). On-screen labels and the timeline were added for readability.
 

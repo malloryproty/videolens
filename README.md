@@ -1,71 +1,140 @@
 # VideoLens
 
-I made this small MCP server to give chat models a way to inspect what's actually on screen in a video. It uses FFmpeg for frames and scene changes, yt-dlp for YouTube, and optionally Whisper.cpp for speech. The model receives real JPEGs with timestamps and relevant caption excerpts.
+I made a small MCP server for inspecting videos. Give it a YouTube link or a local video and it returns actual frames, with timestamps, to the client. It can also find scene changes and retrieve captions or transcribe speech locally.
 
 ![VideoLens inspecting a clip, finding scene changes and returning frames at 30 and 33 seconds](demo-inspection.gif)
 
-The demo uses actual MCP calls and returned frames from a local copy of [Caminandes 3: Llamigos](https://www.youtube.com/watch?v=L6mLFxGRFI4) (Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). On-screen labels and the timeline were added for readability.
+The demo uses a local copy of [Caminandes 3: Llamigos](https://www.youtube.com/watch?v=L6mLFxGRFI4) (Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). The MCP calls, timestamps and frames are actual output, with labels added for readability.
 
-It can inspect YouTube videos and Shorts or files you've placed in a local inbox, return individual frames at precise times, produce a contact sheet, and reuse the same cached video for follow-up questions. I tested the local server with synthetic footage and English speech.
+## Let an AI agent set it up
 
-## Setup on Windows
+If you use an AI agent with terminal and filesystem access, copy this prompt into it. The manual setup is below if you prefer to install it yourself.
 
-You'll need Node.js 24, Windows x64, and an MCP client that can accept image tool results. Tested with FFmpeg 9.1, yt-dlp 2026.12.12 and Whisper.cpp 1.9.5 (optional).
+```text
+I want you to install and configure VideoLens for me.
 
-1. Download or clone this repository, then open PowerShell in its directory.
-2. Run the following commands.
+Repository: https://github.com/malloryproty/videolens
 
-   ```powershell
-   npm.cmd ci --ignore-scripts
-   New-Item -ItemType Directory -Force bin,inbox
-   ```
+I'm using Windows x64. Handle the setup yourself wherever possible.
 
-3. Download [yt-dlp.exe](https://github.com/yt-dlp/yt-dlp/releases/latest) and place it in `bin/`. Download the Windows essentials build from [FFmpeg's linked Gyan builds](https://www.gyan.dev/ffmpeg/builds/) and put `ffmpeg.exe` and `ffprobe.exe` in `bin/`. Verify publisher checksums and keep these independently installed binaries current.
-4. Optional offline speech: download the Windows x64 CPU [Whisper.cpp release](https://github.com/ggml-org/whisper.cpp/releases), put `whisper-cli.exe` and its accompanying DLLs in `bin/`, and download the multilingual `ggml-base-q5_1.bin` from the [official model collection](https://huggingface.co/ggerganov/whisper.cpp). Save it as `bin/ggml-base.bin`.
+1. Inspect the repository and README for the current requirements.
+2. Check my environment for Node.js (the project was tested with Node.js 24), npm and an existing MCP client that supports local stdio servers and image tool results. If Node.js or npm is missing, install it from https://nodejs.org (ask first if that needs administrator privileges).
+3. Clone or download the repository into a suitable local directory and install its locked dependencies with npm ci --ignore-scripts.
+4. Download FFmpeg (ffmpeg.exe and ffprobe.exe) and yt-dlp.exe from the official sources linked in the README. Put them in bin/ and verify publisher checksums where available.
+5. If supported, set up optional offline Whisper transcription using the Windows x64 CPU build, its accompanying DLLs and the model specified in the README.
+6. Configure VideoLens as a local stdio MCP server in my existing compatible client, following its current official configuration instructions. Use the actual installation path and preserve existing MCP entries.
+7. Back up existing configuration files before editing them.
+8. Run the included synthetic tests and verify timestamped JPEG frame retrieval, scene detection and caption handling.
+9. Test optional offline transcription with authorized or synthetic speech if Whisper was installed.
+10. Confirm that my MCP client can connect and receive actual image results where possible. Explain briefly how to use VideoLens.
 
-Run `npm.cmd test` for a synthetic video test. This does not contact a model or download YouTube content. The test uses the Windows Arial font.
+Work autonomously wherever possible. Avoid handing off routine installation or configuration steps to me.
 
-## Connect an MCP client
+Important:
+- Do not overwrite unrelated settings or existing MCP servers.
+- Do not expose credentials, personal information or private files.
+- Use trusted upstream sources and authorized or synthetic test footage.
+- Keep the server local. Do not expose ports or configure a public endpoint.
+- Ask before destructive actions, administrator privileges or costs.
+- If authentication, client compatibility or another blocker requires my involvement, finish the independent work and explain exactly what remains.
 
-Use [mcp.example.json](mcp.example.json) as a starting point, replacing the path with your own installation. For Codex, for example:
-
-```powershell
-codex mcp add videolens -- node C:/path/to/videolens/server.mjs
+At the end, report which features were installed, which tests actually passed, any remaining limitations and how to start using VideoLens.
 ```
 
-Start a new chat. Try asking what is displayed at 30 seconds in a YouTube video, or copy an authorized local video into `inbox/` and ask what happens at a particular moment.
+## Manual setup on Windows
 
-The `videolens_inspect` tool takes arguments such as:
+Tested on Windows x64 with Node.js 24. You'll need an MCP client that can show image results, such as Codex or Claude Code.
+
+### 1. Get the project
+
+Install [Node.js 24](https://nodejs.org) if you don't have it. Then [download VideoLens as a ZIP](https://github.com/malloryproty/videolens/archive/refs/heads/main.zip), extract it, and open PowerShell in the extracted folder (the one containing `server.mjs`). Run:
+
+```powershell
+npm.cmd ci --ignore-scripts
+New-Item -ItemType Directory -Force bin,inbox
+```
+
+### 2. Add the video tools
+
+Download these and copy the listed files directly into `bin\`, not into a subfolder.
+
+| Download | Copy into `bin\` | Tested version |
+| --- | --- | --- |
+| [ffmpeg-release-essentials.zip](https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip) ([checksum](https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256)) | `ffmpeg.exe` and `ffprobe.exe`, found in the ZIP's `bin` folder | 9.1 |
+| [yt-dlp.exe](https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe) ([checksums](https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS)) | `yt-dlp.exe` | 2026.12.12 |
+
+To check a download, run `Get-FileHash <file>` and compare the result with the publisher's checksum.
+
+**Optional, for transcribing videos that have no captions:**
+
+1. Download `whisper-bin-x64.zip` from [Whisper.cpp build b5454](https://github.com/ggml-org/whisper.cpp/releases/tag/b5454) (version 1.9.5). Copy `whisper-cli.exe` and all the `.dll` files into `bin\`.
+2. Download [ggml-base-q5_1.bin](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin) (about 60 MB) into `bin\` and rename it to `ggml-base.bin`.
+
+### 3. Test it
+
+```powershell
+npm.cmd test
+```
+
+It passes if the last line reads `English and Arabic timestamped inbox caption checks passed.` The test creates its own short clip and checks frames, scene changes and captions. It doesn't test YouTube or Whisper.
+
+## Use it
+
+Run the command for your client from the VideoLens folder. Keep the folder where it is afterwards.
+
+Codex:
+
+```powershell
+codex mcp add videolens -- node "$PWD\server.mjs"
+```
+
+Claude Code:
+
+```powershell
+claude mcp add --scope user videolens -- node "$PWD\server.mjs"
+```
+
+For other MCP clients, copy the entry from [mcp.example.json](mcp.example.json) and set the full path to `server.mjs`.
+
+Open a new chat and try:
+
+- "What's on screen around 30 seconds in https://youtu.be/L6mLFxGRFI4?"
+- "Find scene changes between 10 and 65 seconds."
+- "Inspect the diagram at 42 seconds in example.mp4." (Put an authorized copy in `inbox/` first.)
+
+The tool is called `videolens_inspect`. An example request:
 
 ```json
 {
   "source": "https://youtu.be/L6mLFxGRFI4",
-  "timestamps": [10, 30, 60],
-  "mode": "detailed",
-  "language": "en"
+  "timestamps": [30, 33],
+  "mode": "detailed"
 }
 ```
 
-For an overview omit timestamps. Quick, balanced and detailed modes request 6, 12 and 20 overview samples. Similar adjacent frames may be omitted. For a short interval or fine detail it returns individual JPEGs. Exact timestamp labels indicate the requested seek times. Set `transcribe: true` to use offline Whisper when captions are absent. Choose `ar` for Arabic or `en` for English. Local files can also use same-name `.en.vtt` or `.ar.vtt` sidecars.
+Omit `timestamps` for an overview, or use `start` and `end` to limit the inspected interval. Quick, balanced and detailed modes request up to 6, 12 and 20 overview samples respectively. Short intervals and exact timestamps return individual images. Similar adjacent overview frames may be skipped.
 
-You can export the same evidence without a model:
+Set `transcribe: true` to try Whisper when captions are unavailable. Set `language` to `en` or `ar`. Local videos can also have matching `.en.vtt` or `.ar.vtt` sidecar files.
+
+You can export frames and timestamped text directly from PowerShell without a chat model:
 
 ```powershell
 '{"source":"example.mp4","timestamps":[3,9]}' | node export.mjs -
 ```
 
-The command prints a local folder containing JPEGs and timestamped evidence text.
+It prints the path to the evidence folder.
 
 ## Limits and privacy
 
-A video is capped at 60 minutes and 200 MiB. YouTube downloads are capped at a 1080p rendition and the shared local cache is limited to 512 MiB (72-hour expiry on subsequent use). A first seek may download the full rendition. Captions can be rate-limited, scene detection is limited to ten-minute windows, and offline speech extraction is limited to 120 seconds at a time. Image results are capped at 8 MiB. Fast action and tiny text may need closer timestamp inspection.
+- Videos are limited to 60 minutes and 200 MiB. YouTube renditions are capped at 1080p. The first request may download the full rendition.
+- Scene scans cover up to ten minutes, Whisper requests up to 120 seconds, and image results up to 8 MiB. YouTube captions can be rate-limited.
+- The server samples video rather than watching every frame. Timestamp labels describe the requested seek times. Fast motion and small text may need closer inspection.
+- The local cache is limited to 512 MiB, with a 72-hour expiry checked on subsequent use. If a crash leaves `cache/.lock`, check that all instances have stopped before deleting it.
 
-Use only media you're authorized to process. VideoLens keeps downloaded video and cache files locally and sends the selected images and text to your MCP client. The client may be cloud-hosted. It accepts only YouTube URLs or regular files in its inbox, restricts YouTube outbound connections to allowlisted service hosts, ignores browser cookies, and treats captions and onscreen text as untrusted content. The server is intended for a trusted local client. Avoid exposing it publicly. If a crash leaves a cache lock, ensure no instances are running before removing `cache/.lock`.
-
-The project builds on [FFmpeg](https://ffmpeg.org/), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [Whisper.cpp](https://github.com/ggml-org/whisper.cpp), the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk), and Zod. These tools and their models retain their own licenses. Binaries and models are installed separately.
+Use media you have permission to process. The server accepts YouTube URLs and regular files in its inbox, restricts outbound YouTube connections to allowlisted hosts and ignores browser cookies. Downloaded videos stay in the local cache. Returned images and text go to the MCP client, which may be cloud-hosted. Treat captions and on-screen text as untrusted input. Run the server with a trusted local client and avoid exposing it publicly.
 
 ## License
 
-VideoLens source is available under the [MIT License](LICENSE). The demo footage remains under CC BY 3.0 as credited above.
+[MIT](LICENSE) for the VideoLens source. The demo footage is CC BY 3.0 as credited above.
 
-Dependencies are installed separately using npm. The MCP SDK packages carry Apache-2.0 and legacy MIT terms, Zod is MIT, and the other locked dependencies use permissive Apache-2.0, MIT or ISC terms. Their original notices remain with their distributions. FFmpeg builds may use LGPL or GPL terms depending on configuration. yt-dlp executables may include separately licensed components. Whisper.cpp and its model distribution have their own licensing terms. No third-party binaries, packages or weights are bundled here. See the upstream projects for their license and attribution details.
+The MCP SDK uses Apache-2.0 and legacy MIT terms, Zod uses MIT, and the remaining npm dependencies use Apache-2.0, MIT or ISC. Dependencies carry their own notices. FFmpeg builds may use LGPL or GPL terms depending on configuration. yt-dlp executables may include separately licensed components, and Whisper.cpp and its models retain their upstream licenses. Binaries, dependencies and model weights are installed separately.

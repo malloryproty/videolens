@@ -19,9 +19,9 @@ I'm using Windows x64. Handle the setup yourself wherever possible.
 
 1. Inspect the repository and README for the current requirements.
 2. Check my environment for Node.js (the project was tested with Node.js 24), npm and an existing MCP client that supports local stdio servers and image tool results. If Node.js or npm is missing, install it from https://nodejs.org (ask first if that needs administrator privileges).
-3. Clone or download the repository into a suitable local directory and install its locked dependencies with npm ci --ignore-scripts.
-4. Download FFmpeg (ffmpeg.exe and ffprobe.exe) and yt-dlp.exe from the official sources linked in the README. Put them in bin/ and verify publisher checksums where available.
-5. If supported, set up optional offline Whisper transcription using the Windows x64 CPU build, its accompanying DLLs and the model specified in the README.
+3. Clone or download the repository into a suitable local directory.
+4. From that directory, run powershell -ExecutionPolicy Bypass -File .\setup.ps1 (add -Whisper for offline transcription). Read the script first. It installs the packages, downloads the tools, verifies checksums and runs the test.
+5. If the script fails, fix the cause or follow the manual setup in the README.
 6. Configure VideoLens as a local stdio MCP server in my existing compatible client, following its current official configuration instructions. Use the actual installation path and preserve existing MCP entries.
 7. Back up existing configuration files before editing them.
 8. Run the included synthetic tests and verify timestamped JPEG frame retrieval, scene detection and caption handling.
@@ -41,20 +41,36 @@ Important:
 At the end, report which features were installed, which tests actually passed, any remaining limitations and how to start using VideoLens.
 ```
 
-## Manual setup on Windows
+## Quick setup on Windows
 
 Tested on Windows x64 with Node.js 24. You'll need an MCP client that can show image results, such as Codex or Claude Code.
 
-### 1. Get the project
+1. Install [Node.js 24](https://nodejs.org) if you don't have it.
+2. [Download VideoLens as a ZIP](https://github.com/malloryproty/videolens/archive/refs/heads/main.zip), extract it, and open PowerShell in the extracted folder (the one containing `setup.ps1`).
+3. Run:
 
-Install [Node.js 24](https://nodejs.org) if you don't have it. Then [download VideoLens as a ZIP](https://github.com/malloryproty/videolens/archive/refs/heads/main.zip), extract it, and open PowerShell in the extracted folder (the one containing `server.mjs`). Run:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+To also transcribe videos that have no captions, add `-Whisper`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Whisper
+```
+
+[The script](setup.ps1) installs the packages, downloads FFmpeg and yt-dlp (plus Whisper and its model with `-Whisper`) into the folder, verifies their checksums and runs the test. `-ExecutionPolicy Bypass` lets this one run of the script start without changing your PowerShell settings. It finishes by printing the command that connects your client.
+
+Run it again if a download fails. Add `-Force` to download newer versions of the tools.
+
+## Manual setup
+
+Use this instead if you'd rather not run the script. In the extracted folder, run:
 
 ```powershell
 npm.cmd ci --ignore-scripts
 New-Item -ItemType Directory -Force bin,inbox
 ```
-
-### 2. Add the video tools
 
 Download these and copy the listed files directly into `bin\`, not into a subfolder.
 
@@ -70,7 +86,7 @@ To check a download, run `Get-FileHash <file>` and compare the result with the p
 1. Download `whisper-bin-x64.zip` from [Whisper.cpp build b5454](https://github.com/ggml-org/whisper.cpp/releases/tag/b5454) (version 1.9.5). Copy `whisper-cli.exe` and all the `.dll` files into `bin\`.
 2. Download [ggml-base-q5_1.bin](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin) (about 60 MB) into `bin\` and rename it to `ggml-base.bin`.
 
-### 3. Test it
+Then test it:
 
 ```powershell
 npm.cmd test
@@ -80,7 +96,7 @@ It passes if the last line reads `English and Arabic timestamped inbox caption c
 
 ## Use it
 
-Run the command for your client from the VideoLens folder. Keep the folder where it is afterwards.
+Run the command for your client from the VideoLens folder (the setup script prints it with the full path). Keep the folder where it is afterwards.
 
 Codex:
 

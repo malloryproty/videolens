@@ -28,3 +28,4 @@
 *.cmd
 *.yaml
 *.yml
+!/setup.ps1
